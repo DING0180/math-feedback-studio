@@ -147,13 +147,15 @@ const renderContent = {
   story: storyContent,
 };
 
-export function updateOpenPanel(daily, dateKey, weekOutfit) {
+export function updateOpenPanel(daily, dateKey, weekOutfit, publishedNotices) {
   const dialog = document.querySelector("#info-dialog");
   if (!dialog?.open || dialog.dataset.kind === "story") return;
   if (dialog.dataset.kind === "notice") {
-    const stillPublished = (daily.notices ?? []).some(notice =>
+    const noticeDate = dialog.dataset.date;
+    const notices = publishedNotices ? publishedNotices.get(noticeDate) : noticeDate === dateKey ? daily.notices : undefined;
+    const stillPublished = (notices ?? []).some(notice =>
       notice.title === selectedNotice.title && (notice.body ?? "") === selectedNotice.body);
-    if (dialog.dataset.date !== dateKey || !stillPublished) dialog.close();
+    if (!stillPublished) dialog.close();
     return;
   }
   const position = dialog.scrollTop;

@@ -39,7 +39,7 @@ h1 span{color:#355975}
 .lesson-course{display:flex;align-items:center;gap:.5em;min-width:0}
 .lesson .marker{flex:none}
 .lesson .marker:empty{display:none}
-.schedule-scroll,#notices-scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#829db484 transparent;scrollbar-gutter:stable;touch-action:pan-y}
+.schedule-scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#829db484 transparent;scrollbar-gutter:stable;touch-action:pan-y}
 .schedule-scroll{max-height:calc(var(--row) * 5)}
 #schedule-rows{list-style:none;padding:0;margin:0}
 .lesson{height:var(--row);position:relative;border-bottom:1px solid var(--rule);font-size:clamp(16px,1.3vw,24px)}
@@ -70,10 +70,10 @@ h1 span{color:#355975}
 .upcoming-entry strong{font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .upcoming-time{flex:none;font-family:var(--serif);white-space:nowrap;font-variant-numeric:tabular-nums}
 .upcoming-arrow{color:#748c99}
-#homework-expand{display:grid;place-items:center;width:34px;height:34px;padding:7px;border-radius:10px;border:1px solid #afc2d07d;background:#ffffff63;color:#395970}
-#homework-expand:hover{background:#fff;color:#173c57}
-#homework-expand .icon{width:15px;height:15px}
-@media(max-width:820px){.upcoming{gap:6px;flex-wrap:wrap}.upcoming-entry{gap:3px}#homework-expand{width:32px;height:32px}}
+#homework-expand{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-height:42px;padding:6px 13px;border:1px solid #315b75;border-radius:10px;background:#315b75;color:#fff;font-size:clamp(13px,1vw,17px);font-weight:650;white-space:nowrap}
+#homework-expand:hover{border-color:#23465f;background:#23465f}
+#homework-expand .icon{width:1em;height:1em}
+@media(max-width:820px){.upcoming{gap:6px;flex-wrap:wrap}.upcoming-entry{gap:3px}#homework-expand{gap:5px;padding-inline:9px}}
 .meta{min-height:24px;padding:9px 5px;display:flex;gap:12px;font-size:12px;color:#3d5668}
 .meta span:not(:empty){border-radius:5px;background:rgba(244,250,254,.68);padding:1px 6px}
 .dock{margin-top:auto;padding-top:clamp(12px,2vh,22px)}

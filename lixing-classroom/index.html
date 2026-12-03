@@ -7,16 +7,16 @@
   <meta name="theme-color" content="#e3eef6">
   <title>IG1.5 砺行班 · 教室屏</title>
   <link rel="icon" href="/math-feedback-studio/lixing-classroom/assets/emblem.webp">
-  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/styles.css">
-  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/panels.css">
-  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/teacher.css">
-  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/atmosphere.css">
-  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/home-layout.css">
-  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/homework-reader.css">
-  <script defer src="/math-feedback-studio/lixing-classroom/pages-teacher-entry.js"></script>
-  <script type="module" src="/math-feedback-studio/lixing-classroom/app.js"></script>
-  <script type="module" src="/math-feedback-studio/lixing-classroom/atmosphere.js"></script>
-  <script type="module" src="/math-feedback-studio/lixing-classroom/home-layout.js"></script>
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/styles.css?v=de66d08c127c">
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/panels.css?v=be3160aa69b1">
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/teacher.css?v=602f73fb33b6">
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/atmosphere.css?v=3de142e5c7c3">
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/home-layout.css?v=e82426727c94">
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/homework-reader.css?v=c9da3338ce9a">
+  <script defer src="/math-feedback-studio/lixing-classroom/pages-teacher-entry.js?v=4772aaaa6d0f"></script>
+  <script type="module" src="/math-feedback-studio/lixing-classroom/app.js?v=7e49ed08c9fb"></script>
+  <script type="module" src="/math-feedback-studio/lixing-classroom/atmosphere.js?v=949c3e290ce9"></script>
+  <script type="module" src="/math-feedback-studio/lixing-classroom/home-layout.js?v=afff57835d89"></script>
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"><canvas id="lake-ripples"></canvas></div>
@@ -54,15 +54,21 @@
       <div id="upcoming-lessons" class="upcoming" aria-label="接下来的两节课" hidden></div>
     </section>
     <section class="glass-panel homework-panel" aria-labelledby="homework-title">
-      <header class="panel-head"><span class="panel-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span><h2 id="homework-title">今日作业</h2><span id="task-count" class="count"></span><button id="homework-expand" type="button" aria-label="放大查看作业" title="放大查看作业" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-read"/></svg></button></header>
+      <header class="panel-head"><span class="panel-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span><h2 id="homework-title">今日作业</h2><span id="task-count" class="count"></span><button id="homework-expand" type="button" aria-label="放大查看全部作业" title="放大查看全部作业" aria-haspopup="dialog" aria-controls="homework-reader"><svg class="icon" aria-hidden="true"><use href="#i-read"/></svg><span>放大</span></button></header>
       <div id="homework-scroll" tabindex="0" role="region" aria-label="按学科和任课老师查看作业"><div id="homework-rows"></div></div>
     </section>
     <section class="glass-panel notices-panel" aria-labelledby="notices-title">
       <header class="panel-head">
         <span class="panel-icon notice-icon"><svg class="icon" aria-hidden="true"><use href="#i-notice"/></svg></span>
         <h2 id="notices-title">重要通知</h2>
+        <div id="notice-nav" role="group" aria-label="切换通知" hidden>
+          <button id="notice-prev" type="button" aria-label="上一条通知" aria-controls="notices-scroll">‹</button>
+          <span id="notice-page" aria-live="polite" aria-atomic="true"></span>
+          <button id="notice-next" type="button" aria-label="下一条通知" aria-controls="notices-scroll">›</button>
+        </div>
       </header>
-      <div id="notices-scroll" tabindex="0" role="region" aria-label="今日重要通知，可上下滚动"><ul id="notice-rows"></ul></div>
+      <div id="notices-scroll" tabindex="0" role="region" aria-label="重要通知，可左右滑动或用左右方向键切换"><ul id="notice-rows"></ul></div>
+      <ol id="notice-index" tabindex="0" aria-label="已发布通知索引，可上下滚动" hidden></ol>
     </section>
   </div>
   <section class="daily-band" id="daily-band" aria-labelledby="daily-band-title">

@@ -1,6 +1,6 @@
-import { formatSchoolDate, openNotice, openPanel, uniformGroups, updateOpenPanel } from './panels.js';
-import { setReaderHomework } from './homework-reader.js';
-import { createScheduleFollower } from './schedule-clock.js';
+import { formatSchoolDate, openNotice, openPanel, uniformGroups, updateOpenPanel } from './panels.js?v=06087a575043';
+import { setReaderHomework } from './homework-reader.js?v=cdd0a603ba9c';
+import { createScheduleFollower } from './schedule-clock.js?v=d7b894a0650d';
 
 const el = id => document.getElementById(id);
 const clockParts = new Intl.DateTimeFormat('en-GB', {
@@ -14,6 +14,20 @@ let activeSession = null, currentCourse = -1, nextCourse = -1;
 let loading = false;
 let noticeRows = new Map();
 let noticeDetailId = 0;
+let noticeSlides = [];
+const noticePositions = new WeakMap();
+const noticeIndexEntries = new WeakMap();
+let activeNoticeRow;
+let requestedNoticeRow;
+let currentNoticeIndexButton;
+const noticeViewport = el('notices-scroll');
+const noticeList = el('notice-rows');
+const noticeNav = el('notice-nav');
+const noticeIndex = el('notice-index');
+const noticePrevious = el('notice-prev');
+const noticeNext = el('notice-next');
+const noticePage = el('notice-page');
+const reducedNoticeMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const lessonList = el('schedule-scroll');
 const followSchedule = createScheduleFollower(lessonList);
 
@@ -81,47 +95,241 @@ function renderAssignments() {
   el('homework-scroll').scrollTop = oldScroll;
 }
 
-function renderNotices(resetScroll) {
-  const list = el('notice-rows');
-  const scroll = el('notices-scroll');
-  const position = resetScroll ? 0 : scroll.scrollTop;
-  const displayedDate = dateKey;
+function noticeOffset(row) {
+  const edge = noticeViewport.getBoundingClientRect().left + noticeViewport.clientLeft;
+  const left = noticeViewport.scrollLeft + row.getBoundingClientRect().left - edge;
+  return Math.max(0, Math.min(left, noticeViewport.scrollWidth - noticeViewport.clientWidth));
+}
+
+function closestNoticeRow() {
+  if (!noticeSlides.length) return;
+  const left = noticeViewport.scrollLeft;
+  let low = 0;
+  let high = noticeSlides.length - 1;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (noticeOffset(noticeSlides[middle]) < left) low = middle + 1;
+    else high = middle;
+  }
+  const next = noticeSlides[low];
+  const previous = noticeSlides[low - 1];
+  return previous && left - noticeOffset(previous) < noticeOffset(next) - left ? previous : next;
+}
+
+function updateNoticeNavigation() {
+  const count = noticeSlides.length;
+  const index = noticePositions.get(activeNoticeRow) ?? 0;
+  const focused = document.activeElement;
+  if (noticeIndex) {
+    noticeIndex.hidden = count <= 1;
+    if (noticeIndex.hidden && noticeIndex.contains(focused)) noticeViewport.focus({ preventScroll: true });
+    const button = noticeIndexEntries.get(activeNoticeRow)?.button;
+    if (button !== currentNoticeIndexButton) {
+      currentNoticeIndexButton?.removeAttribute('aria-current');
+      currentNoticeIndexButton = button;
+      button?.setAttribute('aria-current', 'true');
+    }
+  }
+  if (!noticeNav || !noticePrevious || !noticeNext || !noticePage) return;
+  noticeNav.hidden = count <= 1;
+  noticePrevious.disabled = index === 0;
+  noticeNext.disabled = index >= count - 1;
+  const page = count ? `${index + 1} / ${count}` : '';
+  if (noticePage.textContent !== page) {
+    noticePage.textContent = page;
+    noticePage.setAttribute('aria-label', count ? `第 ${index + 1} 条，共 ${count} 条` : '没有通知');
+  }
+  if ((focused === noticePrevious && noticePrevious.disabled) ||
+      (focused === noticeNext && noticeNext.disabled)) noticeViewport.focus({ preventScroll: true });
+}
+
+function showNotice(row, animate = false) {
+  const left = row ? noticeOffset(row) : 0;
+  const smooth = Boolean(row && animate && !reducedNoticeMotion.matches && Math.abs(left - noticeViewport.scrollLeft) > 1);
+  activeNoticeRow = row;
+  requestedNoticeRow = smooth ? row : undefined;
+  noticeViewport.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' });
+  updateNoticeNavigation();
+}
+
+function syncNoticePosition() {
+  if (requestedNoticeRow && Math.abs(noticeOffset(requestedNoticeRow) - noticeViewport.scrollLeft) > 1) return;
+  requestedNoticeRow = undefined;
+  activeNoticeRow = closestNoticeRow();
+  updateNoticeNavigation();
+}
+
+function connectNoticeCarousel() {
+  function move(step, source) {
+    if (noticeSlides.length <= 1) return;
+    const from = source?.closest('.notice-row') ?? activeNoticeRow;
+    const index = noticePositions.get(from) ?? 0;
+    const target = noticeSlides[Math.max(0, Math.min(index + step, noticeSlides.length - 1))];
+    if (source?.matches('.notice-card')) target.querySelector('.notice-card').focus({ preventScroll: true });
+    showNotice(target, true);
+  }
+
+  noticePrevious?.addEventListener('click', () => move(-1));
+  noticeNext?.addEventListener('click', () => move(1));
+  noticeViewport.addEventListener('keydown', event => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, Home: -noticeSlides.length, End: noticeSlides.length }[event.key];
+    if (!step || noticeSlides.length <= 1 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    move(step, event.target);
+  });
+
+  let frame;
+  noticeViewport.addEventListener('scroll', () => {
+    if (frame !== undefined) return;
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      syncNoticePosition();
+    });
+  }, { passive: true });
+  noticeViewport.addEventListener('scrollend', () => {
+    requestedNoticeRow = undefined;
+    syncNoticePosition();
+  });
+  noticeViewport.addEventListener('pointerdown', () => { requestedNoticeRow = undefined; }, { passive: true });
+  noticeViewport.addEventListener('wheel', () => { requestedNoticeRow = undefined; }, { passive: true });
+  noticeViewport.addEventListener('focusin', event => {
+    if (event.target.matches('.notice-card')) requestedNoticeRow = undefined;
+  });
+
+  let width = noticeViewport.clientWidth;
+  new ResizeObserver(() => {
+    if (noticeViewport.clientWidth === width) return;
+    width = noticeViewport.clientWidth;
+    if (activeNoticeRow) showNotice(activeNoticeRow);
+  }).observe(noticeViewport);
+
+  enableNoticeDrag(noticeViewport, 'x', '.notice-card', () => showNotice(closestNoticeRow(), true));
+  if (noticeIndex) enableNoticeDrag(noticeIndex, 'y', '.notice-index-button');
+}
+
+function enableNoticeDrag(viewport, axis, handle, settle) {
+  const [along, cross, scroll] = axis === 'x' ? ['clientX', 'clientY', 'scrollLeft'] : ['clientY', 'clientX', 'scrollTop'];
+  let drag;
+  let discardClick = false;
+  viewport.addEventListener('pointerdown', event => {
+    discardClick = false;
+    if (event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary || !event.target.closest(handle)) return;
+    drag = { id: event.pointerId, position: event[along], cross: event[cross], offset: viewport[scroll], moved: false };
+  });
+  window.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id) return;
+    const distance = event[along] - drag.position;
+    if (!drag.moved) {
+      const perpendicular = Math.abs(event[cross] - drag.cross);
+      if (perpendicular > 7 && perpendicular > Math.abs(distance)) { drag = undefined; return; }
+      if (Math.abs(distance) < 7) return;
+      drag.moved = true;
+      discardClick = true;
+      viewport.classList.add('is-notice-dragging');
+      viewport.setPointerCapture(event.pointerId);
+    }
+    event.preventDefault();
+    viewport[scroll] = drag.offset - distance;
+  });
+  function finishDrag(event) {
+    if (event.pointerId !== drag?.id) return;
+    const moved = drag.moved;
+    drag = undefined;
+    if (moved) {
+      settle?.();
+      viewport.classList.remove('is-notice-dragging');
+    }
+  }
+  window.addEventListener('pointerup', finishDrag);
+  window.addEventListener('pointercancel', finishDrag);
+  viewport.addEventListener('click', event => {
+    if (!discardClick || event.detail === 0) return;
+    discardClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+}
+
+function publishedNoticeDays() {
+  const published = new Map([[dateKey, day.notices ?? []]]);
+  for (const key of Object.keys(records?.days ?? {}).filter(key => key < dateKey).sort().reverse()) {
+    const notices = records.days[key].notices;
+    if (notices?.length) published.set(key, notices);
+  }
+  return published;
+}
+
+function createNoticeRow(notice, date, tone) {
+  const row = node('li', undefined, 'notice-row');
+  row.dataset.tone = tone;
+  const card = node('button', undefined, 'notice-card');
+  card.type = 'button';
+  card.dataset.tone = tone;
+  card.setAttribute('aria-haspopup', 'dialog');
+  card.setAttribute('aria-label', notice.title);
+  card.append(node('span', notice.title, 'notice-title'));
+  if (notice.body) {
+    const detail = node('span', notice.body, 'notice-detail');
+    detail.id = `notice-detail-${++noticeDetailId}`;
+    card.setAttribute('aria-describedby', detail.id);
+    card.append(detail);
+  }
+  card.addEventListener('click', () => openNotice(notice, date, card, noticeViewport));
+  row.append(card);
+
+  const item = node('li');
+  item.dataset.tone = tone;
+  const button = node('button', undefined, 'notice-index-button');
+  button.type = 'button';
+  button.dataset.tone = tone;
+  const time = node('time', undefined, 'notice-index-date');
+  time.dateTime = date;
+  button.append(node('span', notice.title, 'notice-index-title'), time);
+  button.addEventListener('click', () => showNotice(row, true));
+  item.append(button);
+  noticeIndexEntries.set(row, { item, button, time });
+  return row;
+}
+
+function renderNotices(resetScroll, published) {
+  const previousIndex = noticePositions.get(activeNoticeRow) ?? 0;
   const occurrences = new Map();
   const nextRows = new Map();
   const focused = document.activeElement;
-  const hadCardFocus = list.contains(focused);
-  const notices = [...(day.notices ?? [])].reverse();
-  for (const notice of notices) {
-    const identity = JSON.stringify([displayedDate, notice.title, notice.body ?? '']);
-    const occurrence = (occurrences.get(identity) ?? 0) + 1;
-    occurrences.set(identity, occurrence);
-    const key = `${identity}:${occurrence}`;
-    let row = noticeRows.get(key);
-    if (!row) {
-      row = node('li', undefined, 'notice-row');
-      const card = node('button', undefined, 'notice-card');
-      card.type = 'button';
-      card.setAttribute('aria-haspopup', 'dialog');
-      card.setAttribute('aria-label', notice.title);
-      card.append(node('span', notice.title, 'notice-title'));
-      if (notice.body) {
-        const detail = node('span', notice.body, 'notice-detail');
-        detail.id = `notice-detail-${++noticeDetailId}`;
-        card.setAttribute('aria-describedby', detail.id);
-        card.append(detail);
+  const hadCardFocus = noticeList.contains(focused);
+  const hadIndexFocus = noticeIndex?.contains(focused);
+  for (const [date, notices] of published) {
+    const dateLabel = date === dateKey ? '今天' : formatSchoolDate(date);
+    for (const notice of [...notices].reverse()) {
+      const identity = JSON.stringify([date, notice.title, notice.body ?? '']);
+      const occurrence = (occurrences.get(identity) ?? 0) + 1;
+      occurrences.set(identity, occurrence);
+      const key = `${identity}:${occurrence}`;
+      let row = noticeRows.get(key);
+      if (!row) {
+        let tone = 0;
+        for (const character of key) tone = (tone * 31 + character.codePointAt(0)) % 4;
+        row = createNoticeRow(notice, date, tone);
       }
-      card.addEventListener('click', () => openNotice(notice, displayedDate, card, scroll));
-      row.append(card);
+      const { time } = noticeIndexEntries.get(row);
+      if (time.textContent !== dateLabel) time.textContent = dateLabel;
+      noticePositions.set(row, nextRows.size);
+      nextRows.set(key, row);
     }
-    nextRows.set(key, row);
   }
   noticeRows = nextRows;
-  const content = nextRows.size ? [...nextRows.values()] : [node('li', records ? '今天暂无重要通知' : '通知暂未同步', 'blank')];
-  if (content.length !== list.children.length || content.some((row, index) => row !== list.children[index])) {
-    list.replaceChildren(...content);
-    if (hadCardFocus) (list.contains(focused) ? focused : scroll).focus({preventScroll:true});
+  noticeSlides = [...nextRows.values()];
+  const content = noticeSlides.length ? noticeSlides : [node('li', records ? '今天暂无重要通知' : '通知暂未同步', 'blank')];
+  if (content.length !== noticeList.children.length || content.some((row, index) => row !== noticeList.children[index])) {
+    noticeList.replaceChildren(...content);
+    noticeIndex?.replaceChildren(...noticeSlides.map(row => noticeIndexEntries.get(row).item));
+    if (hadCardFocus) (noticeList.contains(focused) ? focused : noticeViewport).focus({preventScroll:true});
+    if (hadIndexFocus) (noticeIndex.contains(focused) && noticeSlides.length > 1 ? focused : noticeViewport).focus({preventScroll:true});
+    const retained = noticeSlides.find(item => item === activeNoticeRow);
+    const index = resetScroll ? 0 : Math.min(previousIndex, noticeSlides.length - 1);
+    const row = retained ?? noticeSlides[index];
+    showNotice(row);
   }
-  scroll.scrollTop = position;
 }
 
 function renderDailyBand(t) {
@@ -267,9 +475,10 @@ function tick(force=false) {
   if(force || dateChanged) {
     applyDay(t);
     renderAssignments();
-    renderNotices(dateChanged);
+    const publishedNotices = publishedNoticeDays();
+    renderNotices(dateChanged, publishedNotices);
     renderDailyBand(t);
-    updateOpenPanel(day, dateKey, weekOutfit);
+    updateOpenPanel(day, dateKey, weekOutfit, publishedNotices);
     el('sample').textContent=records?.sample?'示例班务':'';
   }
   renderSchedule(t);
@@ -302,6 +511,7 @@ try {
   const data=JSON.parse(localStorage.getItem(cacheKey));
   if(data?.weekly && data?.days) records=data;
 }catch{}
+connectNoticeCarousel();
 tick(true);
 refresh();
 setInterval(tick,1000);

@@ -19,9 +19,9 @@ function control(label, className) {
 
 function preference() {
   try {
-    return localStorage.getItem(sizeKey) === 'large' ? 'large' : 'standard';
+    return localStorage.getItem(sizeKey) === 'standard' ? 'standard' : 'large';
   } catch {
-    return 'standard';
+    return 'large';
   }
 }
 
@@ -65,7 +65,7 @@ function assignmentContent(subject, items) {
     for (const item of assignments) {
       const row = element('li', 'reader-task');
       row.append(element('span', 'reader-task-text', item.task));
-      if (item.due) row.append(element('span', 'reader-due', item.due));
+      if (item.due) row.append(element('span', 'reader-due', `截止 ${item.due}`));
       list.append(row);
     }
     group.append(list);
@@ -100,8 +100,6 @@ function createReader(dialog, trigger) {
   dialog.classList.add('homework-reader');
   dialog.setAttribute('aria-labelledby', title.id);
   dialog.replaceChildren(header, filters, body);
-  trigger.setAttribute('aria-haspopup', 'dialog');
-  trigger.setAttribute('aria-controls', dialog.id);
 
   let grouped = new Map();
   let day = '';
@@ -126,20 +124,22 @@ function createReader(dialog, trigger) {
 
   function updateView(preserveScroll) {
     const previousScroll = body.scrollTop;
+    const previousFilterScroll = filters.scrollTop;
     const focused = document.activeElement;
     const focusedGroup = [subjects, teachers].find(group => group.contains(focused));
     if (subject && !grouped.has(subject)) subject = '';
     const teacherNames = subject
       ? [...new Set(grouped.get(subject).map(item => item.teacher).filter(Boolean))]
       : [];
-    if (teacherNames.length < 2 || !teacherNames.includes(teacher)) teacher = '';
+    if (!teacherNames.includes(teacher)) teacher = '';
 
+    filters.hidden = !grouped.size;
     renderOptions(subjects, [['', '全部学科'], ...[...grouped.keys()].map(name => [name, name])], subject, value => {
       if (subject !== value) teacher = '';
       subject = value;
       updateView(false);
     });
-    teachers.hidden = teacherNames.length < 2;
+    teachers.hidden = teacherNames.length < 2 && !teacher;
     if (!teachers.hidden) {
       renderOptions(teachers, [['', '全部老师'], ...teacherNames.map(name => [name, name])], teacher, value => {
         teacher = value;
@@ -160,18 +160,23 @@ function createReader(dialog, trigger) {
     const description = [day, count ? `${count} 项作业` : ''].filter(Boolean).join(' · ');
     if (meta.textContent !== description) meta.textContent = description;
     body.scrollTop = preserveScroll ? previousScroll : 0;
+    if (preserveScroll) filters.scrollTop = previousFilterScroll;
 
     if (focusedGroup) {
       const group = focusedGroup.hidden ? subjects : focusedGroup;
-      const button = [...group.querySelectorAll('button')].find(option => option.value === focused.value)
-        || group.querySelector('[aria-pressed="true"]');
+      const matchingButton = group === focusedGroup
+        ? [...group.querySelectorAll('button')].find(option => option.value === focused.value) : null;
+      const button = filters.hidden ? close : matchingButton ?? group.querySelector('[aria-pressed="true"]');
       button?.focus({ preventScroll: true });
     }
   }
 
   trigger.addEventListener('click', () => {
+    if (dialog.open) return;
+    subject = '';
+    teacher = '';
     updateView(false);
-    if (!dialog.open) dialog.showModal();
+    dialog.showModal();
     close.focus({ preventScroll: true });
   });
   close.addEventListener('click', () => dialog.close());
