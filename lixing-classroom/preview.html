@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>砺行班 · 教室主页预览</title>
+  <link rel="icon" href="/math-feedback-studio/lixing-classroom/assets/emblem.webp">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #ebf0f3; color: #29495d; font: 14px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 12px; background: #f8fbfc; border-bottom: 1px solid #ccd9df; }
+    h1 { margin: 0; font-size: 15px; }
+    fieldset { display: flex; margin: 0; padding: 2px; border: 1px solid #cad8de; border-radius: 8px; }
+    button { padding: 4px 8px; border: 0; border-radius: 5px; background: transparent; color: #446171; cursor: pointer; font: inherit; }
+    button[aria-pressed="true"] { background: #dbe8ee; color: #244558; }
+    main { width: 100%; overflow: hidden; }
+    iframe { display: block; height: 900px; width: 1440px; border: 0; transform-origin: 0 0; }
+    main[data-mode="responsive"] iframe { height: calc(100dvh - 48px); width: 100%; }
+  </style>
+  <script defer src="/math-feedback-studio/lixing-classroom/preview.js"></script>
+</head>
+<body>
+  <header>
+    <h1>主页预览</h1>
+    <fieldset aria-label="预览方式">
+      <button type="button" data-mode="projector" aria-pressed="true">教室宽屏</button>
+      <button type="button" data-mode="responsive" aria-pressed="false">自适应</button>
+    </fieldset>
+  </header>
+  <main data-mode="projector">
+    <iframe src="/math-feedback-studio/lixing-classroom/" title="砺行班实时主页" allowfullscreen></iframe>
+  </main>
+</body>
+</html>

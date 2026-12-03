@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN" data-pages-admin="content">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'none'">
+  <script defer src="/math-feedback-studio/lixing-classroom/pages-config.js"></script>
+  <script defer src="/math-feedback-studio/lixing-classroom/pages-admin.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>班级内容 · 砺行班教师后台</title>
+  <link rel="icon" href="/math-feedback-studio/lixing-classroom/assets/emblem.webp">
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/manage.css">
+  <script defer src="/math-feedback-studio/lixing-classroom/manage.js"></script>
+</head>
+<body>
+<main>
+  <header class="site-header">
+    <div class="brand">
+      <img src="/math-feedback-studio/lixing-classroom/assets/emblem.webp" width="47" height="47" alt="">
+      <span>砺行班教师后台</span>
+    </div>
+    <nav class="site-nav" aria-label="后台分区">
+      <a aria-current="page" href="/math-feedback-studio/lixing-classroom/manage/content.html">班级内容</a>
+      <a href="/math-feedback-studio/lixing-classroom/manage/layout/">主页排版</a>
+    </nav>
+    <div class="site-actions">
+      <span id="account" class="account"></span>
+      <a href="/math-feedback-studio/lixing-classroom/">返回班级大屏</a>
+      <button type="button" id="logout">退出登录</button>
+    </div>
+  </header>
+  <h1>班级内容</h1>
+  <div class="tools">
+    <div class="selection">
+      <label>编辑范围
+        <select id="scope">
+          <option value="date">指定日期</option>
+          <option value="weekly">每周模板</option>
+        </select>
+      </label>
+      <label id="date-picker">日期 <input id="date" type="date" required></label>
+      <label id="weekday-picker" hidden>星期
+        <select id="weekday">
+          <option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option>
+          <option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option>
+          <option value="7">星期日</option>
+        </select>
+      </label>
+    </div>
+    <div class="toggles">
+      <label class="check"><input id="sample" type="checkbox">显示演示数据标记</label>
+      <button type="button" id="reload">重新载入</button>
+    </div>
+  </div>
+  <form id="editor" hidden novalidate>
+    <p class="description" id="scope-note"></p>
+    <div class="workspace">
+      <div class="content-tabs" id="tabs" role="tablist" aria-label="班级内容分类"></div>
+      <div id="fields"></div>
+    </div>
+    <footer class="publish-bar">
+      <div class="publish-inner">
+        <p id="status" role="status" aria-live="polite"></p>
+        <button type="submit" class="primary" id="publish">发布内容</button>
+      </div>
+    </footer>
+  </form>
+  <p id="load-status" role="status">正在载入班务数据…</p>
+</main>
+</body>
+</html>

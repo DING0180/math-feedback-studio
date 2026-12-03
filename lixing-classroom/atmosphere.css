@@ -1,0 +1,42 @@
+#lake-ripples {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(100% - var(--lake-surface-start, 72%));
+  display: block;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 91%, transparent);
+}
+
+.glass-panel::after {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    12rem 55% at var(--lake-glass-position, 50%) 100%,
+    rgb(220 247 233 / 66%),
+    rgb(165 221 191 / 24%) 48%,
+    transparent 100%
+  );
+  content: "";
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 620ms ease-out;
+}
+
+.glass-panel.has-lake-gleam::after {
+  opacity: 1;
+  transition-duration: 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lake-ripples,
+  .glass-panel::after {
+    display: none;
+  }
+}

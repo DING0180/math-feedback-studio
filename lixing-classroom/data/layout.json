@@ -1,0 +1,15 @@
+{
+  "revision": 0,
+  "layout": {
+    "order": [
+      "schedule",
+      "homework",
+      "notices"
+    ],
+    "scheduleWidth": 30,
+    "noticesWidth": 28,
+    "density": "comfortable",
+    "mottoSize": "normal",
+    "frost": "balanced"
+  }
+}

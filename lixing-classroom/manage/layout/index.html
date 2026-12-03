@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN" data-pages-admin="layout">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'none'">
+  <script defer src="/math-feedback-studio/lixing-classroom/pages-config.js"></script>
+  <script defer src="/math-feedback-studio/lixing-classroom/pages-admin.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>主页排版 · 砺行班教师后台</title>
+  <link rel="icon" href="/math-feedback-studio/lixing-classroom/assets/emblem.webp">
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/manage.css">
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/layout-editor.css">
+  <script type="module" src="/math-feedback-studio/lixing-classroom/layout-editor.js"></script>
+</head>
+<body>
+<main class="layout-page">
+  <header class="site-header">
+    <div class="brand">
+      <img src="/math-feedback-studio/lixing-classroom/assets/emblem.webp" width="47" height="47" alt="">
+      <span>砺行班教师后台</span>
+    </div>
+    <nav class="site-nav" aria-label="后台分区">
+      <a href="/math-feedback-studio/lixing-classroom/manage/content.html">班级内容</a>
+      <a aria-current="page" href="/math-feedback-studio/lixing-classroom/manage/layout/">主页排版</a>
+    </nav>
+    <div class="site-actions">
+      <span id="layout-account" class="account"></span>
+      <a href="/math-feedback-studio/lixing-classroom/">返回班级大屏</a>
+      <button type="button" id="layout-logout">退出登录</button>
+    </div>
+  </header>
+
+  <div class="layout-intro">
+    <h1>主页排版</h1>
+    <p>调整课表、作业和重要通知的顺序、宽度与样式。预览满意后，发布到教室大屏。</p>
+  </div>
+
+  <div id="layout-conflict" class="layout-conflict" role="alert" hidden>
+    <p>另一位老师刚刚发布了新版排版。你可以载入最新版，或保留自己的草稿继续修改。</p>
+    <div>
+      <button type="button" id="layout-use-latest">载入最新并放弃草稿</button>
+      <button type="button" id="layout-keep-draft">保留我的草稿</button>
+    </div>
+  </div>
+
+  <form id="layout-editor">
+    <div class="layout-workspace">
+      <fieldset id="layout-controls" class="layout-controls" disabled>
+        <legend class="layout-visually-hidden">排版设置</legend>
+        <section class="layout-group" aria-labelledby="layout-boards-title">
+          <h2 id="layout-boards-title">首页三栏</h2>
+          <p>课表、作业和重要通知始终显示在首页。窄屏会按同样顺序分行。</p>
+          <div id="layout-board-diagram" class="layout-board-diagram" aria-hidden="true">
+            <span class="diagram-schedule" data-board="schedule">课表</span>
+            <span class="diagram-homework" data-board="homework">作业</span>
+            <span class="diagram-notices" data-board="notices">通知</span>
+          </div>
+          <ol class="layout-order-list" id="layout-board-order" aria-label="栏目从左到右的顺序"></ol>
+          <label class="layout-width-heading" for="layout-width">
+            <span>课表宽度</span><output data-layout-share="schedule" for="layout-width">30%</output>
+          </label>
+          <input type="range" id="layout-width" name="scheduleWidth" min="25" max="36" step="1" value="30" aria-describedby="layout-width-note">
+          <label class="layout-width-heading" for="layout-notices-width">
+            <span>通知宽度</span><output data-layout-share="notices" for="layout-notices-width">28%</output>
+          </label>
+          <input type="range" id="layout-notices-width" name="noticesWidth" min="23" max="33" step="1" value="28" aria-describedby="layout-width-note">
+          <p id="layout-width-note">作业使用剩余宽度，目前为 <output data-layout-share="homework" for="layout-width layout-notices-width">42%</output>。</p>
+
+          <fieldset class="layout-choice">
+            <legend>行间距</legend>
+            <div class="layout-segments">
+              <label><input type="radio" name="density" value="comfortable" checked><span>舒展</span></label>
+              <label><input type="radio" name="density" value="compact"><span>紧凑</span></label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="layout-group" aria-labelledby="layout-appearance-title">
+          <h2 id="layout-appearance-title">页面风格</h2>
+          <fieldset class="layout-choice">
+            <legend>班训字号</legend>
+            <div class="layout-segments">
+              <label><input type="radio" name="mottoSize" value="small"><span>小</span></label>
+              <label><input type="radio" name="mottoSize" value="normal" checked><span>标准</span></label>
+              <label><input type="radio" name="mottoSize" value="large"><span>大</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="layout-choice">
+            <legend>玻璃面板效果</legend>
+            <div class="layout-segments">
+              <label><input type="radio" name="frost" value="light"><span>通透</span></label>
+              <label><input type="radio" name="frost" value="balanced" checked><span>柔和</span></label>
+              <label><input type="radio" name="frost" value="strong"><span>浓雾</span></label>
+            </div>
+          </fieldset>
+        </section>
+      </fieldset>
+
+      <section id="layout-preview" class="layout-preview" aria-labelledby="layout-preview-title">
+        <div class="layout-preview-heading">
+          <h2 id="layout-preview-title">大屏预览</h2>
+          <div class="layout-preview-modes" role="group" aria-label="预览屏幕">
+            <button type="button" id="layout-wide" aria-pressed="true">宽屏</button>
+            <button type="button" id="layout-narrow" aria-pressed="false">窄屏</button>
+          </div>
+        </div>
+        <div class="layout-matte" id="layout-matte" data-mode="wide">
+          <div class="layout-viewport" id="layout-viewport">
+            <iframe id="layout-iframe" title="班级主页布局预览" tabindex="-1" aria-hidden="true" referrerpolicy="same-origin"></iframe>
+          </div>
+        </div>
+        <div class="layout-preview-footer">
+          <p id="layout-preview-status" class="layout-preview-status" role="status">正在加载班级大屏镜像…</p>
+          <div id="layout-preview-scroll" class="layout-preview-scroll" role="group" aria-label="滚动窄屏预览" hidden>
+            <button type="button" id="layout-preview-scroll-up">向上看</button>
+            <button type="button" id="layout-preview-scroll-down">向下看</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="publish-bar">
+      <div class="publish-inner layout-publish-inner">
+        <p id="layout-status" role="status">正在载入已发布的排版…</p>
+        <div class="layout-publish-actions">
+          <button type="button" id="layout-retry" hidden>重新载入</button>
+          <button type="button" id="layout-reset" disabled>恢复默认排版</button>
+          <button type="submit" class="primary" id="layout-publish" disabled>发布排版</button>
+        </div>
+      </div>
+    </footer>
+  </form>
+</main>
+</body>
+</html>

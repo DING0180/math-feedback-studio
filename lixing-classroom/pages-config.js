@@ -1,0 +1,1 @@
+window.ClassroomPagesConfig = Object.freeze({"repository": "DING0180/math-feedback-studio", "branch": "main", "dataDirectory": "lixing-classroom/data", "basePath": "/math-feedback-studio/lixing-classroom/"});

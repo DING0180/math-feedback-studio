@@ -1,0 +1,221 @@
+.lx-teacher-dialog,
+.lx-teacher-phone {
+  --lx-ink: #162b42;
+  --lx-muted: #526478;
+  --lx-line: #d3deea;
+  --lx-blue: #174873;
+  --lx-paper: #f7fafd;
+  color: var(--lx-ink);
+  font-family: inherit;
+}
+
+.lx-teacher-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  box-sizing: border-box;
+  margin: auto;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  overflow: auto;
+  border: 1px solid var(--lx-line);
+  border-radius: 1.15rem;
+  color: var(--lx-ink);
+  background: var(--lx-paper);
+  box-shadow: 0 1rem 4.5rem #030f22a3;
+  text-align: left;
+}
+
+.lx-teacher-dialog::backdrop {
+  background-color: #07172be0;
+}
+
+.lx-teacher-form,
+.lx-phone-card form {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.lx-teacher-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lx-teacher-header h2,
+.lx-teacher-intro,
+.lx-teacher-status,
+.lx-phone-card p,
+.lx-phone-card h1 {
+  margin: 0;
+}
+
+.lx-teacher-manage {
+  display: inline-block;
+  margin-top: 1.1rem;
+  color: var(--lx-blue);
+  font-size: .9rem;
+  text-underline-offset: .2em;
+}
+
+.lx-teacher-status,
+.lx-phone-note,
+.lx-teacher-intro {
+  color: var(--lx-muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.lx-teacher-status:empty {
+  display: none;
+}
+
+.lx-teacher-qr {
+  width: min(13rem, 65vw);
+  margin: 0.25rem auto 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 0 0 1px var(--lx-line);
+}
+
+.lx-teacher-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.lx-teacher-code label,
+.lx-phone-card label {
+  color: var(--lx-ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.lx-teacher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.45rem;
+}
+
+.lx-teacher-actions input,
+.lx-phone-card input {
+  min-width: 0;
+  min-height: 2.8rem;
+  box-sizing: border-box;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #a3b5c8;
+  border-radius: 0.5rem;
+  color: var(--lx-ink);
+  background: white;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.lx-teacher-actions input {
+  flex: 1 1 8rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+}
+
+.lx-teacher-primary,
+.lx-teacher-secondary {
+  min-height: 2.65rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--lx-line);
+  border-radius: 0.5rem;
+  color: var(--lx-ink);
+  background: white;
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.lx-teacher-primary {
+  min-width: 5rem;
+  border-color: var(--lx-blue);
+  color: white;
+  background: var(--lx-blue);
+}
+
+.lx-teacher-refresh {
+  justify-self: start;
+}
+
+.lx-teacher-dialog :disabled,
+.lx-phone-card :disabled {
+  opacity: 0.58;
+  cursor: wait;
+}
+
+.lx-teacher-dialog :focus-visible,
+.lx-phone-card :focus-visible {
+  outline: 3px solid #396da4;
+  outline-offset: 2px;
+}
+
+.lx-teacher-phone {
+  min-height: 100vh;
+  box-sizing: border-box;
+  margin: 0;
+  padding: clamp(1rem, 5vw, 2rem);
+  background: #0c2745;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+
+.lx-phone-card {
+  display: grid;
+  gap: 0.9rem;
+  width: min(100%, 28rem);
+  box-sizing: border-box;
+  margin: clamp(0.5rem, 7vh, 4rem) auto 0;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border-top: 4px solid #c99e50;
+  border-radius: 1rem;
+  background: var(--lx-paper);
+}
+
+.lx-phone-card h1 {
+  font-size: clamp(1.55rem, 7vw, 2rem);
+}
+
+.lx-phone-brand {
+  color: #865a24;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.lx-phone-card form label {
+  margin-bottom: -0.5rem;
+}
+
+.lx-phone-card form button {
+  margin-top: 0.35rem;
+}
+
+.lx-phone-result {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+  border: 1px solid var(--lx-line);
+  border-radius: 0.6rem;
+  background: white;
+  text-align: center;
+}
+
+.lx-issued-code {
+  font-size: clamp(1.8rem, 10vw, 3rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.13em;
+}
+
+.lx-teacher-dialog [hidden],
+.lx-phone-card [hidden] {
+  display: none;
+}

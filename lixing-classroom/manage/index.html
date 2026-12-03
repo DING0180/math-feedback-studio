@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN" data-pages-admin="login">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>教师登录 · IG1.5 砺行班</title>
+  <link rel="icon" href="../assets/emblem.webp">
+  <link rel="stylesheet" href="../manage.css">
+  <script defer src="../pages-config.js"></script>
+  <script defer src="../pages-admin.js"></script>
+  <script defer src="../pages-login.js"></script>
+</head>
+<body class="login-page">
+  <main class="login-card" aria-labelledby="login-heading">
+    <div class="brand">
+      <img src="../assets/emblem.webp" width="60" height="60" alt="">
+      <p>IG1.5 砺行班</p>
+    </div>
+    <h1 id="login-heading">教师登录</h1>
+    <p class="description">用已有仓库写入权限的 GitHub 账号登录，更新班务和主页排版。</p>
+    <form id="teacher-login-form" autocomplete="off">
+      <label for="github-token">GitHub 访问令牌</label>
+      <input id="github-token" type="password" autocomplete="off" spellcheck="false" aria-describedby="github-token-help" required>
+      <p class="description" id="github-token-help">
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建细粒度令牌</a>时，
+        仅选择 <strong id="github-repository">math-feedback-studio</strong> 仓库，把 Contents 设为 Read and write，再回到此页填写。退出会清除当前标签页保存的令牌。
+      </p>
+      <p id="login-status" class="message" role="status" aria-live="polite"></p>
+      <button type="submit" id="login-submit" class="primary">登录后台</button>
+    </form>
+    <a class="back-link" href="../">返回班级大屏</a>
+  </main>
+</body>
+</html>
