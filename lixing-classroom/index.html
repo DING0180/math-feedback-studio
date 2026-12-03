@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/panels.css?v=be3160aa69b1">
   <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/teacher.css?v=602f73fb33b6">
   <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/atmosphere.css?v=3de142e5c7c3">
-  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/home-layout.css?v=e82426727c94">
+  <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/home-layout.css?v=9ba78be1dea6">
   <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/homework-reader.css?v=c9da3338ce9a">
   <script defer src="/math-feedback-studio/lixing-classroom/pages-teacher-entry.js?v=4772aaaa6d0f"></script>
   <script type="module" src="/math-feedback-studio/lixing-classroom/app.js?v=7e49ed08c9fb"></script>
@@ -33,19 +33,21 @@
 </defs></svg>
 <main class="screen">
   <header class="masthead">
-    <button class="brand" type="button" data-panel="story" aria-label="了解 IG1.5 砺行班">
-      <img src="/math-feedback-studio/lixing-classroom/assets/emblem.webp" alt="" width="65" height="65">
-      <span><strong><span lang="en">IG1.5</span> 砺行班</strong><small>重庆德普外国语学校</small></span>
-      <svg class="icon brand-link" aria-hidden="true"><use href="#i-arrow"/></svg>
-    </button>
+    <div class="class-intro">
+      <button class="brand" type="button" data-panel="story" aria-label="了解 IG1.5 砺行班">
+        <img src="/math-feedback-studio/lixing-classroom/assets/emblem.webp" alt="" width="65" height="65">
+        <span><strong><span lang="en">IG1.5</span> 砺行班</strong><small>重庆德普外国语学校</small></span>
+        <svg class="icon brand-link" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+      <section class="identity" aria-label="班训">
+        <div><h1>砺以明志，<span>行向无界</span></h1>
+          <p class="en-motto" lang="en">Think Beyond Borders, Rise Beyond Limits.</p>
+          <p class="spirit" lang="en">Resilient <b>·</b> Persistent <b>·</b> Open-minded <b>·</b> Aspiring</p>
+        </div>
+      </section>
+    </div>
     <div class="time-box"><time id="clock">--:--</time><div class="date-line"><span id="date"></span><span id="season"></span></div></div>
   </header>
-  <section class="identity" aria-label="班训">
-    <div><h1>砺以明志，<span>行向无界</span></h1>
-      <p class="en-motto" lang="en">Think Beyond Borders, Rise Beyond Limits.</p>
-      <p class="spirit" lang="en">Resilient <b>·</b> Persistent <b>·</b> Open-minded <b>·</b> Aspiring</p>
-    </div>
-  </section>
   <div class="boards">
     <section class="glass-panel schedule-panel" aria-labelledby="schedule-title">
       <header class="panel-head"><span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><h2 id="schedule-title">今日课表</h2><span id="period-status" class="period-status"></span></header>
@@ -92,13 +94,13 @@
         </header>
         <ul id="uniform-rows"></ul>
       </section>
+      <footer class="dock">
+        <div class="right-tools"><button class="full" type="button" id="fullscreen" aria-label="全屏显示" title="全屏显示"><svg class="icon"><use href="#i-expand"/></svg></button>
+        <button class="teacher" type="button" id="unlock" aria-haspopup="dialog"><svg class="icon"><use href="#i-arrow"/></svg><span>教师后台</span></button></div>
+        <div class="meta"><span id="sample"></span><span id="data-status" role="status"></span></div>
+      </footer>
     </div>
   </section>
-  <div class="meta"><span id="sample"></span><span id="data-status" role="status"></span></div>
-  <footer class="dock">
-    <div class="right-tools"><button class="full" type="button" id="fullscreen" aria-label="全屏显示" title="全屏显示"><svg class="icon"><use href="#i-expand"/></svg></button>
-    <button class="teacher" type="button" id="unlock" aria-haspopup="dialog"><svg class="icon"><use href="#i-arrow"/></svg><span>教师后台</span></button></div>
-  </footer>
 </main>
 <dialog id="info-dialog"></dialog>
 <dialog id="teacher-dialog"></dialog>
