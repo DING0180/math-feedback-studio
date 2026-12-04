@@ -7,7 +7,12 @@ const status = document.getElementById('login-status');
 const button = document.getElementById('login-submit');
 document.getElementById('github-repository').textContent = admin.repository?.split('/').at(-1) || '本页面的仓库';
 const destination = admin.destination(new URLSearchParams(location.search).get('next'));
-if (admin.signedIn()) location.replace(destination);
+admin.resume().then(active => {
+  if (active) location.replace(destination);
+}).catch(failure => {
+  status.textContent = failure.status ? failure.message : '暂时无法验证 GitHub 账号，请重试。';
+  status.classList.add('error');
+});
 
 form.addEventListener('submit', async event => {
   event.preventDefault();

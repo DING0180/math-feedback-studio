@@ -227,7 +227,7 @@ async function publishDraft(event) {
       keepDraft.focus();
       return;
     }
-    if (response.status === 401) throw new Error("登录已失效，请在新标签页重新登录教师后台后重试。");
+    if (response.status === 401) throw new Error("登录已失效，请在新标签页重新登录管理员后台后重试。");
     if (!response.ok) throw new Error(data?.error || "排版发布失败，请重试。");
     published = versionFrom(data);
     draft = structuredClone(published.layout);

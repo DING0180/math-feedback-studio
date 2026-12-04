@@ -21,6 +21,7 @@ function connectHomeLayout(screen, boards) {
   const previewRequested = query.get('layout-preview') === '1' || query.get('layoutPreview') === '1';
   let receivedDraft = false;
   let loading = false;
+  let pendingUpdate = false;
   let published = loadCachedLayout();
 
   function applyLayout(layout) {
@@ -78,6 +79,10 @@ function connectHomeLayout(screen, boards) {
       // Keep the last published layout during outages and invalid responses.
     } finally {
       loading = false;
+      if (pendingUpdate) {
+        pendingUpdate = false;
+        refreshLayout();
+      }
     }
   }
 
@@ -86,6 +91,10 @@ function connectHomeLayout(screen, boards) {
     window.addEventListener('message', receivePreview);
     window.parent.postMessage({ type: 'lixing:layout-preview-ready' }, window.location.origin);
   }
+  document.addEventListener('lixing:update:layout', () => {
+    if (loading) pendingUpdate = true;
+    else refreshLayout();
+  });
   refreshLayout();
   window.setInterval(refreshLayout, refreshInterval);
   window.addEventListener('online', refreshLayout);

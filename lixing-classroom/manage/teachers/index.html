@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN" data-pages-admin="roster">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>任课教师 · 砺行班管理员后台</title>
+  <link rel="icon" href="../../assets/emblem.webp">
+  <link rel="stylesheet" href="../../manage.css?v=de758d6748ca">
+  <link rel="stylesheet" href="../../pages-roster.css?v=4677255f424b">
+  <script defer src="../../pages-config.js?v=fc87f5abfef6"></script>
+  <script defer src="../../pages-admin.js?v=eeea201a46e0"></script>
+  <script defer src="../../pages-roster.js?v=79dc1021f361"></script>
+</head>
+<body>
+  <main>
+    <header class="site-header">
+      <div class="brand"><img src="../../assets/emblem.webp" width="46" height="46" alt=""><span>砺行班 · 管理员后台</span></div>
+      <nav class="site-nav" aria-label="后台导航"><a href="../content.html">班级内容</a><a href="../layout/">主页排版</a><a href="./" aria-current="page">任课教师</a></nav>
+      <div class="site-actions"><a href="../../staff/">科任教师作业台</a><button id="logout" type="button">退出</button></div>
+    </header>
+    <h1>任课教师</h1>
+    <p class="description">登记老师的 GitHub 账号和任教学科。大屏按这里的名单展示作业。</p>
+    <div class="roster-columns">
+      <section class="panel" aria-labelledby="list-title">
+        <div class="heading"><h2 id="list-title">授权名单</h2><button type="button" id="reload">重新载入</button></div>
+        <ul id="teachers" aria-label="已授权教师"></ul>
+      </section>
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">添加任课教师</h2>
+        <form id="grant">
+          <fieldset id="fields" disabled>
+            <label class="text-label" for="login">GitHub 用户名</label>
+            <input id="login" name="login" maxlength="64" placeholder="github-username" autocomplete="off" spellcheck="false" autocapitalize="none" required>
+            <label class="text-label" for="display-name">大屏显示名</label>
+            <input id="display-name" name="displayName" maxlength="80" placeholder="例如 林老师" required>
+            <label class="text-label" for="subjects">任教学科</label>
+            <input id="subjects" name="subjects" placeholder="例如 英语、科学" required aria-describedby="subjects-help">
+            <p id="subjects-help" class="description">多门学科用顿号或逗号分隔。</p>
+            <div class="actions"><button type="submit" id="save" class="primary">添加并发布</button><button type="button" id="cancel" hidden>取消编辑</button></div>
+          </fieldset>
+        </form>
+      </section>
+    </div>
+    <p id="status" role="status" aria-live="polite">正在载入教师名单…</p>
+  </main>
+</body>
+</html>

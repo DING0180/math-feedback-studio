@@ -13,10 +13,10 @@
   <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/atmosphere.css?v=3de142e5c7c3">
   <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/home-layout.css?v=9ba78be1dea6">
   <link rel="stylesheet" href="/math-feedback-studio/lixing-classroom/homework-reader.css?v=c9da3338ce9a">
-  <script defer src="/math-feedback-studio/lixing-classroom/pages-teacher-entry.js?v=4772aaaa6d0f"></script>
-  <script type="module" src="/math-feedback-studio/lixing-classroom/app.js?v=7e49ed08c9fb"></script>
+  <script defer src="/math-feedback-studio/lixing-classroom/pages-teacher-entry.js?v=778dfb048d11"></script>
+  <script type="module" src="/math-feedback-studio/lixing-classroom/app.js?v=febcccb9549f"></script>
   <script type="module" src="/math-feedback-studio/lixing-classroom/atmosphere.js?v=949c3e290ce9"></script>
-  <script type="module" src="/math-feedback-studio/lixing-classroom/home-layout.js?v=afff57835d89"></script>
+  <script type="module" src="/math-feedback-studio/lixing-classroom/home-layout.js?v=7e34ddf8baea"></script>
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"><canvas id="lake-ripples"></canvas></div>
@@ -57,6 +57,7 @@
     </section>
     <section class="glass-panel homework-panel" aria-labelledby="homework-title">
       <header class="panel-head"><span class="panel-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span><h2 id="homework-title">今日作业</h2><span id="task-count" class="count"></span><button id="homework-expand" type="button" aria-label="放大查看全部作业" title="放大查看全部作业" aria-haspopup="dialog" aria-controls="homework-reader"><svg class="icon" aria-hidden="true"><use href="#i-read"/></svg><span>放大</span></button></header>
+      <p class="blank" id="staff-sync-status" role="status" hidden></p>
       <div id="homework-scroll" tabindex="0" role="region" aria-label="按学科和任课老师查看作业"><div id="homework-rows"></div></div>
     </section>
     <section class="glass-panel notices-panel" aria-labelledby="notices-title">
@@ -96,7 +97,7 @@
       </section>
       <footer class="dock">
         <div class="right-tools"><button class="full" type="button" id="fullscreen" aria-label="全屏显示" title="全屏显示"><svg class="icon"><use href="#i-expand"/></svg></button>
-        <button class="teacher" type="button" id="unlock" aria-haspopup="dialog"><svg class="icon"><use href="#i-arrow"/></svg><span>教师后台</span></button></div>
+        <button class="teacher" type="button" id="unlock" aria-haspopup="dialog"><svg class="icon"><use href="#i-arrow"/></svg><span>教师入口</span></button></div>
         <div class="meta"><span id="sample"></span><span id="data-status" role="status"></span></div>
       </footer>
     </div>

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const entrance = new URL('./manage/', document.currentScript.src);
+  const base = new URL('.', document.currentScript.src);
 
   function open(dialog) {
     if (dialog.open) return;
@@ -12,7 +12,7 @@
     header.className = 'lx-teacher-header';
     const title = document.createElement('h2');
     title.id = 'pages-teacher-heading';
-    title.textContent = '教师后台';
+    title.textContent = '教师入口';
     const close = document.createElement('button');
     close.className = 'lx-teacher-secondary';
     close.type = 'button';
@@ -20,17 +20,18 @@
     close.addEventListener('click', () => dialog.close());
     header.append(title, close);
 
-    const intro = document.createElement('p');
-    intro.className = 'lx-teacher-intro';
-    intro.textContent = '教师可授权发布班务内容与主页排版。教室电脑的扫码解锁由独立部署的教室服务提供。';
-
-    const manage = document.createElement('a');
-    manage.className = 'lx-teacher-manage';
-    manage.href = entrance.href;
-    manage.target = '_top';
-    manage.textContent = '进入教师后台 ↗';
-
-    dialog.replaceChildren(header, intro, manage);
+    const links = document.createElement('nav');
+    links.className = 'lx-teacher-form';
+    links.setAttribute('aria-label', '选择工作台');
+    for (const [path, label] of [['staff/', '科任教师 · 布置作业'], ['manage/', '管理员 · 管理班务与排版']]) {
+      const link = document.createElement('a');
+      link.className = 'lx-teacher-manage';
+      link.href = new URL(path, base).href;
+      link.target = '_top';
+      link.textContent = label;
+      links.append(link);
+    }
+    dialog.replaceChildren(header, links);
     dialog.showModal();
   }
 

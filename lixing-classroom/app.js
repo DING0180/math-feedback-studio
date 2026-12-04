@@ -1,3 +1,4 @@
+import { createHomeworkFeed } from './pages-homework-feed.js?v=462b8e65bc08';
 import { formatSchoolDate, openNotice, openPanel, uniformGroups, updateOpenPanel } from './panels.js?v=06087a575043';
 import { setReaderHomework } from './homework-reader.js?v=cdd0a603ba9c';
 import { createScheduleFollower } from './schedule-clock.js?v=d7b894a0650d';
@@ -57,9 +58,12 @@ function weekOutfit(weekday) {
   const key = schoolWeekDate(dateKey, weekday);
   return records?.days?.[key]?.outfit ?? records?.weekly?.[String(weekday || 7)]?.outfit;
 }
+const homeworkFeed = createHomeworkFeed("DING0180/math-feedback-studio", () => tick(true));
+
 function applyDay(t) {
   const monday = schoolWeekDate(t.date, 1);
   day = {...emptyDay, ...records?.weekly?.[String(t.weekday || 7)], ...records?.days?.[t.date]};
+  day.homework = homeworkFeed.merge(t.date, day.homework);
   day.dutyRoster = records?.dutyRosters?.[monday] ?? [];
   day.dutyWeek = [monday, schoolWeekDate(t.date, 7)];
   day.schedule = [...day.schedule].sort((a,b) => a.start.localeCompare(b.start));
@@ -91,6 +95,9 @@ function renderAssignments() {
   }
   if (!groups.size) box.append(node('p', records?'今天暂无已发布作业':'正在读取班务…','blank'));
   el('task-count').textContent = day.homework.length ? day.homework.length+' 项' : '';
+  const syncNote = el('staff-sync-status');
+  syncNote.textContent = homeworkFeed.status;
+  syncNote.hidden = !homeworkFeed.status;
   setReaderHomework(day.homework,dateKey);
   el('homework-scroll').scrollTop = oldScroll;
 }
@@ -457,12 +464,32 @@ function renderSchedule(t) {
   followSchedule(selection,list.children[index],oldScroll);
 }
 function lockBoard() {
-  activeSession=null;
-  el('unlock').querySelector('span').textContent='教师解锁';
-  el('unlock').removeAttribute('title');
+  const session = activeSession;
+  activeSession = null;
+  teachingAttempt += 1;
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  if (!session) return;
+  const button = el('unlock');
+  button.querySelector('span').textContent = session.buttonText;
+  for (const [attribute, value] of Object.entries(session.buttonAttributes)) {
+    if (value === null) button.removeAttribute(attribute);
+    else button.setAttribute(attribute, value);
+  }
+}
+
+let teachingAttempt = 0;
+function showTeachingEnd(until) {
+  const button = el('unlock');
+  const end = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(until);
+  button.querySelector('span').textContent = '返回课间屏 · ' + end;
+  button.setAttribute('aria-label', '返回课间屏');
+  button.title = `本次网页授课至 ${end}。点击返回课间屏。`;
 }
 function tick(force=false) {
   const t=shanghaiTime();
+  homeworkFeed.refresh(t.date);
   if(activeSession && (Date.now()>=activeSession.until || t.date!==activeSession.date)) lockBoard();
   if(!force && t.minutes===minutes && t.date===dateKey) return;
   const dateChanged=t.date!==dateKey;
@@ -485,9 +512,20 @@ function tick(force=false) {
   if (activeSession?.scheduled) {
     const updated=day.schedule.find(r=>r.start===activeSession.start);
     if(!updated || toMinute(updated.end)<=t.minutes) lockBoard();
-    else activeSession.until=Math.min(activeSession.until,Date.parse(dateKey+'T'+updated.end+':00+08:00'));
+    else {
+      const updatedEnd = Date.parse(dateKey+'T'+updated.end+':00+08:00');
+      if (updatedEnd < activeSession.until) {
+        activeSession.until = updatedEnd;
+        showTeachingEnd(updatedEnd);
+      }
+    }
   }
 }
+let pendingUpdate = false;
+document.addEventListener('lixing:update:classroom', () => {
+  if (loading) pendingUpdate = true;
+  else refresh();
+});
 async function refresh() {
   if(loading)return;
   loading=true;
@@ -505,7 +543,13 @@ async function refresh() {
     el('data-status').textContent='';
   }catch{
     el('data-status').textContent=records?'离线 · 正在显示上次同步的班务':'班务暂未连接，正在重试';
-  }finally{loading=false;}
+  } finally {
+    loading = false;
+    if (pendingUpdate) {
+      pendingUpdate = false;
+      refresh();
+    }
+  }
 }
 try {
   const data=JSON.parse(localStorage.getItem(cacheKey));
@@ -532,13 +576,54 @@ document.addEventListener('fullscreenchange',()=>{
 });
 el('unlock').addEventListener('click',()=>{
   if(activeSession){lockBoard();return;}
+  const attempt = ++teachingAttempt;
   window.LixingTeacher.open(el('teacher-dialog'),{onUnlock:()=>{
+    if (attempt !== teachingAttempt) return;
+    teachingAttempt += 1;
     const t=shanghaiTime(), course=day.schedule.find(r=>toMinute(r.start)-5<=t.minutes && t.minutes<toMinute(r.end));
     const until=course?Date.parse(t.date+'T'+course.end+':00+08:00'):Date.now()+10*60000;
-    activeSession={date:t.date,until,scheduled:!!course,start:course?.start};
-    const end=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit'}).format(until);
-    el('unlock').querySelector('span').textContent='结束授课 · '+end;
-    el('unlock').title='点击立即结束授课并重新锁定网页';
-    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    const button = el('unlock');
+    activeSession = {
+      date: t.date, until, scheduled: Boolean(course), start: course?.start,
+      buttonText: button.querySelector('span').textContent,
+      buttonAttributes: { title: button.getAttribute('title'), 'aria-label': button.getAttribute('aria-label') },
+    };
+    showTeachingEnd(until);
   }});
+});
+
+function checkBreakScreenShortcut() {
+  if (window.LixingTeacher?.supportsWebTeaching && new URLSearchParams(window.location.search).get('mode') === 'lock') {
+    lockBoard();
+  }
+}
+
+function connectBreakDialogActions() {
+  const modals = [[el('info-dialog'), 'info-close'], [el('homework-reader'), 'reader-close']];
+  for (const [dialog, closeClass] of modals) {
+    const button = node('button', '返回课间屏', closeClass);
+    button.type = 'button';
+    button.dataset.breakReturn = '';
+    button.addEventListener('click', lockBoard);
+    const update = () => {
+      if (!activeSession || !dialog.open) {
+        button.remove();
+        return;
+      }
+      const close = dialog.querySelector(`.${closeClass}:not([data-break-return])`);
+      if (close && button.nextElementSibling !== close) close.before(button);
+    };
+    // Information panels replace their header when the classroom data is refreshed.
+    new MutationObserver(update).observe(dialog, { childList: true, attributes: true, attributeFilter: ['open'] });
+  }
+}
+
+if (window.LixingTeacher?.supportsWebTeaching) {
+  el('unlock').title = '扫码开启本网页的授课状态';
+  connectBreakDialogActions();
+}
+checkBreakScreenShortcut();
+window.addEventListener('popstate', checkBreakScreenShortcut);
+window.addEventListener('pagehide', () => {
+  if (window.LixingTeacher?.supportsWebTeaching) lockBoard();
 });

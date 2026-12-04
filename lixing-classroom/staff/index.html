@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>科任教师作业台 · IG1.5 砺行班</title>
+  <link rel="icon" href="../assets/emblem.webp">
+  <link rel="stylesheet" href="../manage.css?v=de758d6748ca">
+  <link rel="stylesheet" href="../pages-staff.css?v=9409224a3b69">
+  <script defer src="../pages-config.js?v=fc87f5abfef6"></script>
+  <script defer src="../pages-staff.js?v=26ca6031f2e0"></script>
+</head>
+<body class="composer">
+  <main>
+    <header class="site-header">
+      <div class="brand"><img src="../assets/emblem.webp" alt="" width="46" height="46"><span>IG1.5 砺行班</span></div>
+      <a href="../">查看班级大屏</a>
+    </header>
+    <h1>科任教师作业台</h1>
+    <p class="lead">作业按日期、科目和任课老师显示在班级大屏。</p>
+    <form id="composer" class="composer-grid">
+      <section class="panel scope" aria-labelledby="scope-heading">
+        <h2 id="scope-heading">任课信息</h2>
+        <label>任课教师<select id="teacher" required disabled><option value="">正在读取教师名单…</option></select></label>
+        <label>任教学科<select id="subject" required disabled><option value="">请先选择任课教师</option></select></label>
+        <label>作业日期<input id="day" type="date" required></label>
+        <p id="roster-status" class="hint" role="status"></p>
+        <a id="roster-admin" class="help-link" href="../manage/teachers/" hidden>管理员登记任课教师</a>
+        <button id="retry" type="button" hidden>重新读取名单</button>
+      </section>
+      <section class="panel tasks" aria-labelledby="tasks-heading">
+        <div class="tasks-heading">
+          <h2 id="tasks-heading">作业内容</h2>
+          <button type="button" id="add">＋ 添加一项</button>
+        </div>
+        <div id="rows"></div>
+        <p id="draft-hint" class="hint">草稿暂存在当前标签页。</p>
+        <div class="release">
+          <p class="hint">确认发布后，这份清单会替换你当天这门课的作业。请只填写适合公开展示的内容。</p>
+          <p id="identity-hint" class="identity" hidden></p>
+          <div class="controls">
+            <button id="publish" class="primary" type="submit" disabled>去 GitHub 确认发布</button>
+            <button id="withdraw" class="quiet" type="button" disabled>撤下这门课当天的作业</button>
+          </div>
+        </div>
+        <p id="feedback" class="feedback" role="status"></p>
+        <section id="handoff" class="handoff" aria-labelledby="handoff-heading" hidden>
+          <h3 id="handoff-heading">复制作业正文</h3>
+          <p class="hint">内容较长，请复制下方全文，在 GitHub 新建页面粘贴到正文栏，保留预填标题，最后点击 Create。</p>
+          <label class="sr-only" for="payload">待复制的作业正文</label>
+          <textarea id="payload" readonly rows="5" spellcheck="false"></textarea>
+          <div class="controls">
+            <button type="button" id="copy">复制正文</button>
+            <a id="github-new" href="https://github.com/" rel="noreferrer">打开 GitHub 新建页面 ↗</a>
+          </div>
+        </section>
+      </section>
+    </form>
+    <template id="task-template">
+      <fieldset class="task">
+        <legend></legend>
+        <button class="remove" type="button">移除</button>
+        <label>任务要求<textarea class="task-text" rows="3" maxlength="1000" placeholder="例如：完成练习册第 24 页，并订正错题。" required></textarea></label>
+        <label>提交时间 <span class="optional">选填</span><input class="due" maxlength="80" placeholder="例如：下节课前"></label>
+      </fieldset>
+    </template>
+    <noscript>请启用浏览器的 JavaScript 以使用作业台。</noscript>
+  </main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+.composer {
+  background: linear-gradient(130deg, #edf4f7, #f7f6ef);
+  color: #1c3d50;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+.composer main { max-width: 1050px; padding-bottom: 4rem; }
+.composer .site-header { margin-bottom: clamp(1.5rem, 4vw, 2.8rem); }
+.composer .site-header a, .help-link, .handoff a { font-size: .91rem; }
+.composer h1 { font-family: Georgia, "Songti SC", SimSun, serif; font-weight: 600; }
+.lead { color: var(--muted); margin: .6rem 0 1.5rem; }
+.composer-grid { display: grid; grid-template-columns: minmax(14rem, .8fr) minmax(0, 1.75fr); align-items: start; gap: 1rem; }
+.composer .panel { padding: clamp(1rem, 2.6vw, 1.75rem); background: #ffffffeb; border-color: #d5e2e5; box-shadow: 0 .4rem 1.5rem #1e4c6510; }
+.composer .scope { display: grid; gap: 1rem; }
+.composer h2 { font-size: 1.22rem; }
+.composer h3 { margin: 0; font-size: 1rem; }
+.composer label { display: block; color: #405b69; font-size: .9rem; font-weight: 600; }
+.composer label > :is(input, select, textarea) { display: block; margin-top: .28rem; font-size: 1rem; font-weight: 400; }
+.composer :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 44px; border-color: #bfced6; background: #fff; }
+.composer :is(input, select, textarea, button, a):focus-visible { outline: 3px solid #b67a37; outline-offset: 3px; }
+.composer :disabled { opacity: .65; }
+.composer .hint { color: var(--muted); font-size: .88rem; line-height: 1.55; }
+.composer .hint:empty, .composer .feedback:empty { display: none; }
+.tasks-heading, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .9rem; }
+.tasks-heading { justify-content: space-between; margin-bottom: .8rem; }
+.task { position: relative; display: grid; gap: .7rem; min-inline-size: 0; margin: 0 0 1rem; padding: .75rem .9rem .9rem; border-radius: .65rem; border: 1px solid #d9e5e6; background: #f7faf9; }
+.task legend { padding: 0 .3rem; margin-left: -.3rem; color: #3d665f; font-weight: 700; font-size: .92rem; }
+.composer .remove { position: absolute; top: -.98rem; right: .75rem; min-height: 32px; padding: 0 .45rem; font-size: .83rem; }
+.optional { color: #637885; font-weight: 400; margin-left: .3rem; }
+.release { border-top: 1px solid var(--edge); margin-top: 1rem; padding-top: 1rem; }
+.identity { font-size: .92rem; margin-top: .35rem; }
+.controls { margin-top: .8rem; }
+.controls .primary { min-height: 44px; background: #285959; border-color: #285959; }
+.controls .primary:hover { background: #204949; }
+.composer .quiet { font-size: .86rem; color: #536a77; }
+.feedback { color: #875233; margin-top: .7rem; }
+.handoff { padding: 1rem; margin-top: 1rem; border: 1px solid var(--edge); border-radius: .75rem; background: #f6f9fb; }
+.handoff > :is(p, textarea) { margin-top: .5rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 700px) {
+  .composer-grid { grid-template-columns: minmax(0, 1fr); }
+  .composer .scope { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .scope :is(h2, p, a, button), .scope label:first-of-type { grid-column: 1 / -1; }
+  .composer .site-header { padding-bottom: .75rem; }
+  .composer main { padding-top: 1rem; }
+  .lead { margin-bottom: 1.15rem; }
+}

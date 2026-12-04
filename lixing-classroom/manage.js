@@ -546,6 +546,13 @@ window.addEventListener('beforeunload', event => {
 });
 fetch('/api/manage/session')
   .then(response => response.ok ? response.json() : null)
-  .then(identity => { if (identity) elements.account.textContent = identity.username; })
+  .then(identity => {
+    if (!identity) return;
+    elements.account.textContent = identity.username;
+    if (identity.canManageTeachers === true && !window.ClassroomPagesAdmin) {
+      const link = el('a', { href: '/manage/teachers/' }, '任课教师账号');
+      document.querySelector('.site-nav')?.append(link);
+    }
+  })
   .catch(() => {});
 latest();
